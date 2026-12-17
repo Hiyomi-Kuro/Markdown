@@ -1,0 +1,15 @@
+package f1;
+
+public final class __NativeAlias_c_r971 implements l9.p {
+    public final f p;
+    public final Object q;
+    public final int r;
+
+    public __NativeAlias_c_r971(f p, Object q, int r) {
+        this.p = p; this.q = q; this.r = r;
+    }
+
+    @Override public final Object u(Object composer, Object changed) {
+        return f.f(p, q, r, (x0.o) composer, ((Integer) changed).intValue());
+    }
+}

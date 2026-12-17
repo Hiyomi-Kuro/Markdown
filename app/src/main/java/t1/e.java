@@ -1,0 +1,13 @@
+package t1;
+
+/* JADX INFO: compiled from: r8-map-id-e97bd7f18ab90a4271a9c42251e1e890c2db1d341af678596cff9e0c1a59f872 */
+/* JADX INFO: loaded from: classes.dex */
+public abstract class e {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    private static final f3.e f19093a = f3.g.a(1.0f, 1.0f);
+
+    public static final f3.e a() {
+        return f19093a;
+    }
+}

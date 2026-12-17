@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-workspace'; script-src 'nonce-workspace'; img-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Markdown Workspace</title>
+  <style nonce="workspace">/*__WORKSPACE_CSS__*/</style>
+</head>
+<body>
+  <main id="welcome" class="welcome" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h1 id="welcome-title">Markdown Workspace</h1>
+      <p data-i18n="welcome">Open an Obsidian vault folder to browse and edit Markdown files.</p>
+      <button id="select-vault" class="primary" type="button" data-i18n="selectVault">Select vault</button>
+      <button id="open-browser" class="quiet" type="button" data-i18n="openBrowser">Open browser</button>
+      <div class="privacy-note">
+        <p data-i18n="privacyDevice">Files are processed only on this device.</p>
+        <p data-i18n="privacyFolder">The app can access only the folder you select through Android.</p>
+        <p data-i18n="privacyNoBroad">No broad-storage permission is used by this Workspace, and notes are not uploaded.</p>
+      </div>
+      <p id="welcome-notice" class="notice" role="status"></p>
+    </div>
+  </main>
+
+  <main id="workspace" class="workspace hidden">
+    <header class="vault-header">
+      <button id="tree-toggle" class="icon-button" type="button" aria-label="Toggle file tree">
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <button id="vault-options" class="vault-heading path-heading" type="button" aria-label="Current vault path" aria-haspopup="menu" aria-expanded="false">
+        <strong id="current-path">No vault</strong>
+        <span id="readonly-badge" class="badge hidden" data-i18n="readOnly">Read only</span>
+      </button>
+      <button id="git-button" class="icon-button" type="button" aria-label="Open GitSync" title="Open GitSync"><span class="git-icon" aria-hidden="true"></span></button>
+    </header>
+
+    <section id="markdown-toolbar" class="markdown-toolbar hidden" aria-label="Markdown syntax toolbar">
+      <div id="markdown-actions" class="markdown-actions" role="toolbar" aria-label="Markdown syntax actions"></div>
+    </section>
+
+    <section class="work-area">
+      <aside id="sidebar" class="sidebar" aria-label="Vault files">
+        <div class="sidebar-title">
+          <span id="location">VAULT ROOT</span>
+          <button id="close-sidebar" class="icon-button mobile-only" type="button" aria-label="Close file tree">×</button>
+        </div>
+        <div class="file-actions" role="toolbar" aria-label="Vault file actions">
+          <button id="new-note" class="file-action" type="button" title="New note" aria-label="New note"><span class="file-action-icon note-add-icon" aria-hidden="true"></span></button>
+          <button id="new-folder" class="file-action" type="button" title="New folder" aria-label="New folder"><span class="file-action-icon folder-add-icon" aria-hidden="true"></span></button>
+          <button id="rename" class="file-action" type="button" title="Rename" aria-label="Rename"><span class="file-action-icon rename-icon" aria-hidden="true"></span></button>
+          <button id="move" class="file-action" type="button" title="Move" aria-label="Move"><span class="file-action-icon move-icon" aria-hidden="true"></span></button>
+          <button id="delete" class="file-action danger" type="button" title="Delete" aria-label="Delete"><span class="file-action-icon delete-icon" aria-hidden="true"></span><span class="sr-only">Delete</span></button>
+        </div>
+        <div id="tree" class="tree" role="tree"></div>
+      </aside>
+      <button id="sidebar-scrim" class="sidebar-scrim mobile-only" type="button" aria-label="Close file tree"></button>
+
+      <section class="editor-pane">
+        <div class="document-header">
+          <div class="document-identity">
+            <strong id="document-name" data-i18n="noFile">No file open</strong>
+            <span id="document-path"></span>
+          </div>
+          <div class="document-state">
+            <span id="dirty-state"></span>
+            <button id="more" class="icon-button compact markdown-toggle" type="button" title="Markdown syntax toolbar" aria-label="Toggle Markdown syntax toolbar" aria-controls="markdown-toolbar" aria-expanded="false"><span class="markdown-icon" aria-hidden="true">M↓</span></button>
+            <button id="cancel-edit" class="quiet compact hidden" type="button" data-i18n="cancel">Cancel</button>
+            <button id="preview-toggle" class="quiet compact" type="button" data-i18n="edit">Edit</button>
+            <button id="save" class="primary compact" type="button" aria-label="Save file" data-i18n="save">Save</button>
+          </div>
+        </div>
+        <div id="empty-document" class="empty-document" role="status">
+          <strong data-i18n="noFile">No file open</strong>
+          <span data-i18n="chooseFile">Choose a Markdown file from the tree.</span>
+        </div>
+        <textarea id="editor" class="hidden" spellcheck="true" disabled aria-label="Markdown editor" placeholder="Choose a Markdown file from the tree"></textarea>
+        <pre id="preview" class="preview hidden" tabindex="0"></pre>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <div id="vault-menu" class="popover hidden" role="menu">
+      <button id="change-vault" type="button" role="menuitem" data-i18n="changeVault">Change vault</button>
+      <button id="disconnect-vault" class="danger" type="button" role="menuitem" data-i18n="disconnect">Disconnect vault</button>
+    </div>
+  </main>
+
+  <dialog id="conflict-dialog">
+    <h2 data-i18n="conflictTitle">File changed outside Workspace</h2>
+    <p data-i18n="conflictBody">Another app modified this file. Workspace will not overwrite it silently.</p>
+    <div class="dialog-actions">
+      <button id="conflict-cancel" type="button" data-i18n="cancel">Cancel</button>
+      <button id="conflict-reload" type="button" data-i18n="reload">Reload</button>
+      <button id="conflict-copy" type="button" data-i18n="saveCopy">Save a copy</button>
+      <button id="conflict-overwrite" class="danger" type="button" data-i18n="overwrite">Overwrite</button>
+    </div>
+  </dialog>
+
+  <dialog id="move-dialog" class="move-dialog" aria-labelledby="move-title">
+    <div class="dialog-header"><h2 id="move-title">Move</h2><button id="move-close" class="quiet compact" type="button">CLOSE</button></div>
+    <p id="move-source" class="dialog-detail"></p>
+    <label class="field-label" for="move-target-input">Target folder path</label>
+    <input id="move-target-input" type="text" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/New folder/A" aria-describedby="move-target-status move-target-path">
+    <p id="move-target-status" class="dialog-detail" role="status" aria-live="polite"></p>
+    <label class="field-label" for="move-target">Available folders</label>
+    <select id="move-target" size="7" aria-label="Available move target folders"></select>
+    <p id="move-list-notice" class="dialog-detail hidden">The folder list is incomplete. Enter a destination path manually.</p>
+    <p id="move-target-path" class="dialog-detail">Destination: /</p>
+    <div class="dialog-actions">
+      <button id="move-cancel" type="button">Cancel</button>
+      <button id="move-confirm" class="primary" type="button">Move</button>
+    </div>
+  </dialog>
+
+  <dialog id="dirty-dialog" aria-labelledby="dirty-title">
+    <h2 id="dirty-title">This file has unsaved changes.</h2>
+    <p>The requested operation may replace, move, or close the open file. The default action is Cancel.</p>
+    <div class="dialog-actions">
+      <button id="dirty-cancel" autofocus type="button">Cancel</button>
+      <button id="dirty-save" type="button">Save</button>
+      <button id="dirty-keep" type="button">Keep editor version</button>
+      <button id="dirty-discard" class="danger" type="button">Discard</button>
+    </div>
+  </dialog>
+
+  <script nonce="workspace">/*__WORKSPACE_JS__*/</script>
+</body>
+</html>

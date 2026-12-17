@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="mtrl_badge_content_description">
+        <item quantity="one">%d 嗪佮翰嗪權粊嗪堗粔嗪囙粈嗪曕悍嗪簷嗷冟粷嗷</item>
+        <item quantity="other">%d 嗪佮翰嗪權粊嗪堗粔嗪囙粈嗪曕悍嗪簷嗷冟粷嗷</item>
+    </plurals>
+</resources>
+

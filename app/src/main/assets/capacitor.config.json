@@ -1,0 +1,33 @@
+{
+	"appId": "md.obsidian",
+	"appName": "Obsidian",
+	"webDir": "mobile",
+	"backgroundColor": "#000000",
+	"server": {
+		"androidScheme": "http"
+	},
+	"android": {
+		"webContentsDebuggingEnabled": true
+	},
+	"ios": {
+		"contentInset": "never",
+		"webContentsDebuggingEnabled": true,
+		"appendUserAgent": "obsidian"
+	},
+	"plugins": {
+		"Keyboard": {
+			"resize": "none",
+			"style": "dark"
+		},
+		"SplashScreen": {
+			"launchShowDuration": 8000,
+			"launchFadeOutDuration": 0,
+			"launchAutoHide": true,
+			"backgroundColor": "#000000",
+			"androidSplashResourceName": "splash",
+			"androidScaleType": "CENTER_CROP",
+			"splashFullScreen": false,
+			"splashImmersive": false
+		}
+	}
+}

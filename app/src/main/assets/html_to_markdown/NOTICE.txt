@@ -1,0 +1,21 @@
+HTML-to-Markdown converter notice
+
+This converter is an independent implementation for the Markdown Android
+project. Its behavior and test design were informed by Turndown and
+turndown-plugin-gfm. It is not an official Turndown build and is not part of the
+official Obsidian Web Clipper. No official Obsidian or Turndown icons, logos,
+trademarks, or marketing assets are included.
+
+Reference source:
+- https://github.com/mixmark-io/turndown
+  commit fb7a865ef5eba4081dfd4e20a894a61ef7a2edca, tag v7.2.4, MIT License
+- https://github.com/mixmark-io/turndown-plugin-gfm
+  commit 61a981b8c6aaec73bbb8a844d9f8686d0d5f066e,
+  package version 1.0.2 (nearest tag v1.0.1-4-g61a981b), MIT License
+
+Converter POC SHA-256:
+F23CD0DFDA732D591E36148F4DA2A6E49F3E7AE4A0B9BED804FA566CE952AEEB
+
+License files:
+- LICENSE-TURNDOWN.txt
+- LICENSE-TURNDOWN-GFM.txt

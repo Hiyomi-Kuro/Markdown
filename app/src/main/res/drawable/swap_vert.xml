@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:tint="?colorControlNormal" android:height="24.0dp" android:width="24.0dp" android:viewportWidth="960.0" android:viewportHeight="960.0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="@color/obsidian_logo_default" android:pathData="M320,840L120,640L177,583L280,686L280,200L360,200L360,686L463,583L520,640L320,840ZM640,760L640,274L537,377L480,320L680,120L880,320L823,377L720,274L720,760L640,760Z" />
+</vector>

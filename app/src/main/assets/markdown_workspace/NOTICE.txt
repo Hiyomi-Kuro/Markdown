@@ -1,0 +1,5 @@
+Markdown Workspace is an independent, local-only interface created for this application.
+
+It uses original HTML, CSS, JavaScript, and line-icon shapes. It does not copy or embed
+Files.md, Obsidian, their source code, brand assets, remote applications, or marketing text.
+No third-party JavaScript editor, CDN, npm package, telemetry client, or network runtime is used.

@@ -1,0 +1,58 @@
+[
+    {
+        "pkg":  "@aparajita/capacitor-secure-storage",
+        "classpath":  "com.aparajita.capacitor.securestorage.SecureStorage"
+    },
+    {
+        "pkg":  "@capacitor-community/keep-awake",
+        "classpath":  "com.getcapacitor.community.keepawake.KeepAwakePlugin"
+    },
+    {
+        "pkg":  "@capacitor/app",
+        "classpath":  "com.capacitorjs.plugins.app.AppPlugin"
+    },
+    {
+        "pkg":  "@capacitor/browser",
+        "classpath":  "com.capacitorjs.plugins.browser.BrowserPlugin"
+    },
+    {
+        "pkg":  "@capacitor/clipboard",
+        "classpath":  "com.capacitorjs.plugins.clipboard.ClipboardPlugin"
+    },
+    {
+        "pkg":  "@capacitor/device",
+        "classpath":  "com.capacitorjs.plugins.device.DevicePlugin"
+    },
+    {
+        "pkg":  "@capacitor/filesystem",
+        "classpath":  "com.capacitorjs.plugins.filesystem.FilesystemPlugin"
+    },
+    {
+        "pkg":  "@capacitor/haptics",
+        "classpath":  "com.capacitorjs.plugins.haptics.HapticsPlugin"
+    },
+    {
+        "pkg":  "@capacitor/keyboard",
+        "classpath":  "com.capacitorjs.plugins.keyboard.KeyboardPlugin"
+    },
+    {
+        "pkg":  "@capacitor/preferences",
+        "classpath":  "com.capacitorjs.plugins.preferences.PreferencesPlugin"
+    },
+    {
+        "pkg":  "@capacitor/splash-screen",
+        "classpath":  "com.capacitorjs.plugins.splashscreen.SplashScreenPlugin"
+    },
+    {
+        "pkg":  "@capacitor/status-bar",
+        "classpath":  "com.capacitorjs.plugins.statusbar.StatusBarPlugin"
+    },
+    {
+        "pkg":  "capacitor-rate-app",
+        "classpath":  "com.capacitor.rateApp.CapacitorRateAppPlugin"
+    },
+    {
+        "pkg":  "internal-browser",
+        "classpath":  "com.android.markdown.browser.InternalBrowserPlugin"
+    }
+]

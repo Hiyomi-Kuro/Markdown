@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="mtrl_badge_content_description">
+        <item quantity="one">%d 啶ㄠさ啷€啶?啶膏啶氞え啶</item>
+        <item quantity="other">%d 啶ㄠさ啷€啶?啶膏啶氞え啶</item>
+    </plurals>
+</resources>
+

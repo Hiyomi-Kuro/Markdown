@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# Markdown - native Android app
+# Only the native app sources, resources, Gradle files and build tooling are
+# meant to be pushed. Everything else lives in .tmp/ and is ignored.
+# ---------------------------------------------------------------------------
+
+# Scratch, archives, old project material, extracted Smali, build evidence.
+.tmp/
+
+# Local machine configuration
+local.properties
+
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.idsig
+*.dex
+app/release/
+
+# Javac argument dumps
+javac.*.args
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
