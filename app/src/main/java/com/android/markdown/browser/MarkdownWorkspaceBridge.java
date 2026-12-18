@@ -295,8 +295,13 @@ final class MarkdownWorkspaceBridge {
         });
     }
 
-    void sendTheme(String theme) {
-        sendEvent("applyTheme", theme == null ? "light" : theme);
+    void sendTheme(BrowserPalette palette) {
+        if (palette == null) {
+            return;
+        }
+        String payload = palette.toWorkspaceJson();
+        evaluate("window.MarkdownWorkspaceNative&&window.MarkdownWorkspaceNative.applyTheme(JSON.parse("
+                + JSONObject.quote(payload) + "));");
     }
 
     void refreshWorkspace() {

@@ -228,16 +228,22 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     private static final String TAG_SELECTED_LIST_ROW = "browser_selected_list_row";
     private static final String TAG_EMPTY_STATE = "browser_empty_state";
     private static final String TAG_DANGER_BUTTON = "browser_danger_button";
+    // Obsidian mobile tokens measured on the host: input height 44dp, touch size
+    // 44dp (we keep the accessibility minimum of 48dp), icon 24dp with a 2px
+    // Lucide stroke, modal radius 30px (adapted to 24dp for native panels).
     private static final int UI_PAGE_PADDING_DP = 12;
     private static final int UI_CONTROL_GAP_DP = 8;
-    private static final int UI_CONTROL_HEIGHT_DP = 42;
-    private static final int UI_COMPACT_CONTROL_HEIGHT_DP = 34;
-    private static final int UI_ICON_TOUCH_SIZE_DP = 42;
-    private static final int UI_ICON_SIZE_DP = 21;
-    private static final int UI_INPUT_RADIUS_DP = 8;
-    private static final int UI_BUTTON_RADIUS_DP = 9;
-    private static final int UI_ICON_RADIUS_DP = 8;
-    private static final int UI_PANEL_RADIUS_DP = 11;
+    private static final int UI_CONTROL_HEIGHT_DP = 44;
+    private static final int UI_COMPACT_CONTROL_HEIGHT_DP = 36;
+    private static final int UI_ICON_TOUCH_SIZE_DP = 48;
+    private static final int UI_ICON_SIZE_DP = 22;
+    private static final int UI_INPUT_RADIUS_DP = 10;
+    private static final int UI_ADDRESS_RADIUS_DP = 22;
+    private static final int UI_COMPACT_RADIUS_DP = 18;
+    private static final int UI_BUTTON_RADIUS_DP = 22;
+    private static final int UI_ICON_RADIUS_DP = 22;
+    private static final int UI_LIST_RADIUS_DP = 12;
+    private static final int UI_PANEL_RADIUS_DP = 24;
     private static final int UI_PANEL_PADDING_DP = 16;
     private static final long ONE_HOUR_MS = 60L * 60L * 1000L;
     private static final long ONE_DAY_MS = 24L * ONE_HOUR_MS;
@@ -278,10 +284,12 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     static final String UA_MODE_DESKTOP = "desktop";
     private static final String DESKTOP_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
             + "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+    static final String THEME_APP = "app";
     static final String THEME_SYSTEM = "system";
     static final String THEME_LIGHT = "light";
     static final String THEME_DARK = "dark";
     private static final String WORKSPACE_ADDRESS_LABEL = "Markdown workspace";
+    private static final String WORKSPACE_ADDRESS_LABEL_ZH_CN = "Markdown 工作区";
     static final String WORKSPACE_ASSET_BASE = "file:///android_asset/markdown_workspace/";
 
     private LinearLayout rootView;
@@ -293,8 +301,10 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     Button refreshStopButton;
     Button saveMarkdownButton;
     Button findButton;
+    Button tabsToolbarButton;
     TextView tabsButton;
     ProgressBar progressBar;
+    private View toolbarDivider;
     private LinearLayout findBar;
     private EditText findInputView;
     private TextView findCountView;
@@ -342,6 +352,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     Button resumeTabsButton;
     TextView resumeTabsStatusView;
     RadioGroup themeModeGroup;
+    RadioButton appThemeButton;
     RadioButton systemThemeButton;
     RadioButton lightThemeButton;
     RadioButton darkThemeButton;
@@ -377,6 +388,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     static final int ICON_SELECT = 20;
     static final int ICON_TEXT = 21;
     static final int ICON_HOME = 22;
+    private static final int ICON_MORE = 23;
 
     private static final class BrowserIconDrawable extends Drawable {
         private final int kind;
@@ -411,7 +423,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             canvas.scale(scale, scale);
             paint.setColor(color);
             paint.setAlpha(requestedAlpha * stateAlpha / 255);
-            paint.setStrokeWidth(1.8f);
+            paint.setStrokeWidth(2f);
             paint.setStyle(Paint.Style.STROKE);
             path.reset();
             drawIcon(canvas);
@@ -537,6 +549,13 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                     path.moveTo(10, 20); path.lineTo(10, 14); path.lineTo(14, 14); path.lineTo(14, 20);
                     canvas.drawPath(path, paint);
                     break;
+                case ICON_MORE:
+                    paint.setStyle(Paint.Style.FILL);
+                    canvas.drawCircle(5, 12, 1.6f, paint);
+                    canvas.drawCircle(12, 12, 1.6f, paint);
+                    canvas.drawCircle(19, 12, 1.6f, paint);
+                    paint.setStyle(Paint.Style.STROKE);
+                    break;
                 default:
                     canvas.drawCircle(12, 12, 8, paint);
             }
@@ -562,49 +581,6 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             stateAlpha = nextAlpha;
             invalidateSelf();
             return true;
-        }
-    }
-
-    private static final class BrowserPalette {
-        final int background;
-        final int surface;
-        final int surfaceRaised;
-        final int textPrimary;
-        final int textSecondary;
-        final int border;
-        final int accent;
-        final int accentPressed;
-        final int accentText;
-        final int danger;
-        final int inputBackground;
-        final int disabled;
-
-        BrowserPalette(
-                int background,
-                int surface,
-                int surfaceRaised,
-                int textPrimary,
-                int textSecondary,
-                int border,
-                int accent,
-                int accentPressed,
-                int accentText,
-                int danger,
-                int inputBackground,
-                int disabled
-        ) {
-            this.background = background;
-            this.surface = surface;
-            this.surfaceRaised = surfaceRaised;
-            this.textPrimary = textPrimary;
-            this.textSecondary = textSecondary;
-            this.border = border;
-            this.accent = accent;
-            this.accentPressed = accentPressed;
-            this.accentText = accentText;
-            this.danger = danger;
-            this.inputBackground = inputBackground;
-            this.disabled = disabled;
         }
     }
 
@@ -727,7 +703,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         } else {
             hostActivity.setContentView(rootView);
         }
-        applyBrowserTheme(dark);
+        applyBrowserTheme();
         webClipController.initialize();
 
         if (embeddedParent != null) {
@@ -809,6 +785,11 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     }
 
     public boolean handleBackPressed() {
+        if (addressView != null && addressView.hasFocus()) {
+            addressView.clearFocus();
+            hideKeyboard(addressView);
+            return true;
+        }
         if (workspaceMode) {
             handleWorkspaceBack();
             return true;
@@ -851,7 +832,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         if (appliedDarkTheme == null || appliedDarkTheme.booleanValue() != dark) {
             appliedDarkTheme = dark;
         }
-        applyBrowserTheme(dark);
+        applyBrowserTheme();
         WebView view = webView;
         if (view != null) {
             view.onResume();
@@ -976,95 +957,21 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         toolbarView = new LinearLayout(this);
         toolbarView.setOrientation(LinearLayout.VERTICAL);
         toolbarView.setPadding(
-                dp(UI_PAGE_PADDING_DP), dp(6), dp(UI_PAGE_PADDING_DP), dp(6));
+                dp(UI_PAGE_PADDING_DP), dp(6), dp(UI_PAGE_PADDING_DP), 0);
         toolbarView.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
-        HorizontalScrollView toolbarScroll = new HorizontalScrollView(this);
-        toolbarScroll.setHorizontalScrollBarEnabled(false);
-        toolbarScroll.setFillViewport(true);
-        toolbarScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout addressRow = new LinearLayout(this);
+        addressRow.setOrientation(LinearLayout.HORIZONTAL);
+        addressRow.setGravity(Gravity.CENTER_VERTICAL);
 
-        LinearLayout iconRow = new LinearLayout(this);
-        iconRow.setOrientation(LinearLayout.HORIZONTAL);
-        iconRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        Button openObsidianButton = createToolbarIconButton(uiText("打开 Obsidian", "Open Obsidian"), ICON_OBSIDIAN);
+        Button openObsidianButton = createToolbarIconButton(
+                uiText("返回笔记", "Back to notes"), ICON_OBSIDIAN);
         openObsidianButton.setOnClickListener(v -> openObsidianAndEnsureBrowserNotification());
-        addToolbarIcon(iconRow, openObsidianButton, false);
-
-        saveMarkdownButton = createToolbarIconButton(
-                uiText("将页面保存为 Markdown", "Save page as Markdown"), ICON_SAVE_MARKDOWN);
-        saveMarkdownButton.setOnClickListener(v -> {
-            if (workspaceMode) {
-                Toast.makeText(this, "Open a web page first.", Toast.LENGTH_SHORT).show();
-            } else {
-                showSavePageAsMarkdownConfirmation();
-            }
-        });
-        addToolbarIcon(iconRow, saveMarkdownButton, true);
-
-        Button browserActionsButton = createToolbarIconButton(
-                uiText("浏览器操作", "Browser actions"), ICON_BROWSER_ACTIONS);
-        browserActionsButton.setOnClickListener(v -> showBrowserActions());
-        addToolbarIcon(iconRow, browserActionsButton, true);
-
-        Button settingsButton = createToolbarIconButton(uiText("设置", "Settings"), ICON_SETTINGS);
-        settingsButton.setOnClickListener(v -> showSettingsCenter());
-        addToolbarIcon(iconRow, settingsButton, true);
-
-        backButton = createToolbarIconButton(uiText("返回", "Back"), ICON_BACK);
-        backButton.setOnClickListener(v -> {
-            if (workspaceMode) {
-                handleWorkspaceBack();
-                return;
-            }
-            Tab tab = getActiveTab();
-            if (tab != null && tab.webView != null && tab.webView.canGoBack()) {
-                tab.webView.goBack();
-            }
-        });
-        addToolbarIcon(iconRow, backButton, true);
-
-        forwardButton = createToolbarIconButton(uiText("前进", "Forward"), ICON_FORWARD);
-        forwardButton.setOnClickListener(v -> {
-            if (workspaceMode) {
-                return;
-            }
-            Tab tab = getActiveTab();
-            if (tab != null && tab.webView != null && tab.webView.canGoForward()) {
-                tab.webView.goForward();
-            }
-        });
-        addToolbarIcon(iconRow, forwardButton, true);
-
-        refreshStopButton = createToolbarIconButton(uiText("重新加载", "Reload"), ICON_RELOAD);
-        refreshStopButton.setOnClickListener(v -> reloadOrStopCurrentPage());
-        addToolbarIcon(iconRow, refreshStopButton, true);
-
-        findButton = createToolbarIconButton(uiText("在页面中查找", "Find in page"), ICON_FIND);
-        findButton.setOnClickListener(v -> {
-            if (!workspaceMode) {
-                showFindBar();
-            }
-        });
-        addToolbarIcon(iconRow, findButton, true);
-
-        toolbarScroll.addView(iconRow, new HorizontalScrollView.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-        toolbarView.addView(toolbarScroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-
-        LinearLayout controls = new LinearLayout(this);
-        controls.setOrientation(LinearLayout.HORIZONTAL);
-        controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.setPadding(0, dp(6), 0, 0);
+        addressRow.addView(openObsidianButton, new LinearLayout.LayoutParams(
+                dp(UI_ICON_TOUCH_SIZE_DP), dp(UI_ICON_TOUCH_SIZE_DP)));
 
         addressView = new EditText(this);
         addressView.setSingleLine(true);
@@ -1090,16 +997,16 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             }
             return false;
         });
-        controls.addView(addressView, new LinearLayout.LayoutParams(
-                0,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f
-        ));
+        LinearLayout.LayoutParams addressParams = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        addressParams.leftMargin = dp(4);
+        addressParams.rightMargin = dp(UI_CONTROL_GAP_DP);
+        addressRow.addView(addressView, addressParams);
         addressView.setOnFocusChangeListener((view, hasFocus) -> {
             if (hasFocus) {
                 addressView.selectAll();
             }
-            applyBrowserTheme(shouldUseDarkTheme());
+            applyBrowserTheme();
         });
 
         Button goButton = new Button(this);
@@ -1107,31 +1014,114 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         goButton.setContentDescription(uiText("前往", "Go"));
         goButton.setTag(TAG_PRIMARY_BUTTON);
         goButton.setTextSize(14);
+        goButton.setMinWidth(dp(56));
         goButton.setOnClickListener(v -> loadFromAddressBar());
-        LinearLayout.LayoutParams goParams = new LinearLayout.LayoutParams(
-                dp(58), dp(UI_CONTROL_HEIGHT_DP));
-        goParams.leftMargin = dp(UI_CONTROL_GAP_DP);
-        controls.addView(goButton, goParams);
+        addressRow.addView(goButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        toolbarView.addView(controls, new LinearLayout.LayoutParams(
+        toolbarView.addView(addressRow, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
+        HorizontalScrollView toolbarScroll = new HorizontalScrollView(this);
+        toolbarScroll.setHorizontalScrollBarEnabled(false);
+        toolbarScroll.setFillViewport(true);
+        toolbarScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
+        LinearLayout iconRow = new LinearLayout(this);
+        iconRow.setOrientation(LinearLayout.HORIZONTAL);
+        iconRow.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL);
+
+        backButton = createToolbarIconButton(uiText("网页后退", "Back in page"), ICON_BACK);
+        backButton.setOnClickListener(v -> {
+            if (workspaceMode) {
+                handleWorkspaceBack();
+                return;
+            }
+            Tab tab = getActiveTab();
+            if (tab != null && tab.webView != null && tab.webView.canGoBack()) {
+                tab.webView.goBack();
+            }
+        });
+        addToolbarIcon(iconRow, backButton, false);
+
+        forwardButton = createToolbarIconButton(uiText("网页前进", "Forward in page"), ICON_FORWARD);
+        forwardButton.setOnClickListener(v -> {
+            if (workspaceMode) {
+                return;
+            }
+            Tab tab = getActiveTab();
+            if (tab != null && tab.webView != null && tab.webView.canGoForward()) {
+                tab.webView.goForward();
+            }
+        });
+        addToolbarIcon(iconRow, forwardButton, false);
+
+        refreshStopButton = createToolbarIconButton(uiText("重新加载", "Reload"), ICON_RELOAD);
+        refreshStopButton.setOnClickListener(v -> reloadOrStopCurrentPage());
+        addToolbarIcon(iconRow, refreshStopButton, false);
+
+        findButton = createToolbarIconButton(uiText("在页面中查找", "Find in page"), ICON_FIND);
+        findButton.setOnClickListener(v -> {
+            if (!workspaceMode) {
+                showFindBar();
+            }
+        });
+        addToolbarIcon(iconRow, findButton, false);
+
+        saveMarkdownButton = createToolbarIconButton(
+                uiText("将页面保存为 Markdown", "Save page as Markdown"), ICON_SAVE_MARKDOWN);
+        saveMarkdownButton.setOnClickListener(v -> {
+            if (workspaceMode) {
+                Toast.makeText(this, "Open a web page first.", Toast.LENGTH_SHORT).show();
+            } else {
+                showSavePageAsMarkdownConfirmation();
+            }
+        });
+        addToolbarIcon(iconRow, saveMarkdownButton, false);
+
+        tabsToolbarButton = createToolbarIconButton(uiText("标签页", "Tabs"), ICON_TABS);
+        tabsToolbarButton.setOnClickListener(v -> showTabsDialog());
+        addToolbarIcon(iconRow, tabsToolbarButton, false);
+
+        Button browserActionsButton = createToolbarIconButton(
+                uiText("更多操作", "More actions"), ICON_MORE);
+        browserActionsButton.setOnClickListener(v -> showBrowserActions());
+        addToolbarIcon(iconRow, browserActionsButton, false);
+
+        Button settingsButton = createToolbarIconButton(uiText("设置", "Settings"), ICON_SETTINGS);
+        settingsButton.setOnClickListener(v -> showSettingsCenter());
+        addToolbarIcon(iconRow, settingsButton, false);
+
+        toolbarScroll.addView(iconRow, new HorizontalScrollView.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        scrollParams.topMargin = dp(2);
+        toolbarView.addView(toolbarScroll, scrollParams);
+
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
         progressBar.setProgress(0);
-        progressBar.setVisibility(View.GONE);
-        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(2));
-        progressParams.topMargin = dp(5);
-        toolbarView.addView(progressBar, progressParams);
+        progressBar.setVisibility(View.INVISIBLE);
+        toolbarView.addView(progressBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(2)));
+
+        toolbarDivider = new View(this);
+        toolbarView.addView(toolbarDivider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
 
         parent.addView(toolbarView);
         updateNavigationState();
+        updateTabsButton();
     }
 
-    private Button createToolbarIconButton(String description, int iconKind) {
+    Button createToolbarIconButton(String description, int iconKind) {
         Button button = new Button(this);
         button.setText("");
         button.setContentDescription(description);
@@ -1146,9 +1136,10 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     }
 
     private void addToolbarIcon(LinearLayout row, Button button, boolean addStartMargin) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(UI_ICON_TOUCH_SIZE_DP), dp(UI_ICON_TOUCH_SIZE_DP));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                dp(UI_ICON_TOUCH_SIZE_DP), dp(UI_ICON_TOUCH_SIZE_DP));
         if (addStartMargin) {
-            params.leftMargin = dp(4);
+            params.leftMargin = dp(2);
         }
         row.addView(button, params);
     }
@@ -1157,8 +1148,11 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         if (button == null) {
             return;
         }
-        BrowserPalette palette = shouldUseDarkTheme() ? createDarkPalette() : createLightPalette();
-        BrowserIconDrawable icon = new BrowserIconDrawable(iconKind, palette.textPrimary, dp(UI_ICON_SIZE_DP));
+        BrowserPalette palette = resolvedTheme();
+        BrowserIconDrawable icon = new BrowserIconDrawable(
+                iconKind,
+                TAG_TOOLBAR_ICON.equals(button.getTag()) ? palette.textSecondary : palette.textPrimary,
+                dp(UI_ICON_SIZE_DP));
         button.setCompoundDrawablesWithIntrinsicBounds(null, icon, null, null);
     }
 
@@ -1201,8 +1195,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                 | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         findInputView.setTag(TAG_COMPACT_INPUT);
         findInputView.setTextSize(13);
-        findInputView.setOnFocusChangeListener((view, hasFocus) ->
-                applyBrowserTheme(shouldUseDarkTheme()));
+        findInputView.setOnFocusChangeListener((view, hasFocus) -> applyBrowserTheme());
         findInputView.setOnEditorActionListener((view, actionId, event) -> {
             boolean keyboardSearch = actionId == EditorInfo.IME_ACTION_SEARCH
                     || actionId == EditorInfo.IME_ACTION_DONE;
@@ -1233,7 +1226,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             }
         });
         LinearLayout.LayoutParams findInputParams = new LinearLayout.LayoutParams(
-                0, dp(UI_COMPACT_CONTROL_HEIGHT_DP), 1f);
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         findInputParams.rightMargin = dp(6);
         findBar.addView(findInputView, findInputParams);
 
@@ -1243,7 +1236,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         findPrevButton.setTextSize(13);
         findPrevButton.setOnClickListener(v -> findNextInPage(false));
         findBar.addView(findPrevButton, new LinearLayout.LayoutParams(
-                dp(64),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
@@ -1253,7 +1246,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         findNextButton.setTextSize(13);
         findNextButton.setOnClickListener(v -> findNextInPage(true));
         findBar.addView(findNextButton, new LinearLayout.LayoutParams(
-                dp(64),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
@@ -1261,9 +1254,10 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         findCountView.setGravity(Gravity.CENTER);
         findCountView.setText("");
         findBar.addView(findCountView, new LinearLayout.LayoutParams(
-                dp(56),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
+        findCountView.setMinWidth(dp(56));
 
         Button clearButton = new Button(this);
         clearButton.setText(uiText("清除", "Clear"));
@@ -1271,7 +1265,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         clearButton.setTextSize(13);
         clearButton.setOnClickListener(v -> clearFindInputAndMatches());
         findBar.addView(clearButton, new LinearLayout.LayoutParams(
-                dp(72),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
@@ -1281,7 +1275,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         closeButton.setTextSize(13);
         closeButton.setOnClickListener(v -> hideFindBar(true));
         findBar.addView(closeButton, new LinearLayout.LayoutParams(
-                dp(76),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
@@ -1304,7 +1298,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         }
         if (findBar == null && toolbarView != null) {
             buildFindBar(toolbarView);
-            applyBrowserTheme(shouldUseDarkTheme());
+            applyBrowserTheme();
         }
         findTabId = tab.id;
         if (findBar != null) {
@@ -1684,7 +1678,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         errorView.setOrientation(LinearLayout.VERTICAL);
         errorView.setGravity(Gravity.CENTER);
         errorView.setPadding(dp(24), dp(24), dp(24), dp(24));
-        BrowserPalette palette = shouldUseDarkTheme() ? createDarkPalette() : createLightPalette();
+        BrowserPalette palette = resolvedTheme();
         errorView.setBackgroundColor(palette.background);
         errorView.setVisibility(View.GONE);
 
@@ -2254,8 +2248,11 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         }
         try {
             CharSequence text = addressView.getText();
-            if (workspaceMode && WORKSPACE_ADDRESS_LABEL.contentEquals(text == null ? "" : text)) {
-                Toast.makeText(this, "Enter an address or search term.", Toast.LENGTH_SHORT).show();
+            String addressText = text == null ? "" : text.toString();
+            if (workspaceMode && (WORKSPACE_ADDRESS_LABEL.contentEquals(addressText)
+                    || WORKSPACE_ADDRESS_LABEL_ZH_CN.contentEquals(addressText))) {
+                Toast.makeText(this, uiText("请输入地址或搜索内容。", "Enter an address or search term."),
+                        Toast.LENGTH_SHORT).show();
                 return;
             }
             AddressInputResult result = normalizeAddressInput(text == null ? null : text.toString());
@@ -2870,11 +2867,11 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             host = "";
         }
 
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Page info")
                 .setMessage("URL: " + value + "\nScheme: " + displayValue(scheme) + "\nHost: " + displayValue(host))
                 .setPositiveButton("OK", null)
-                .show();
+                );
     }
 
     void copyText(String label, String text, String successMessage) {
@@ -3235,16 +3232,17 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                 updateButtonIcon(refreshStopButton, ICON_RELOAD);
             }
             if (progressBar != null) {
-                progressBar.setVisibility(View.GONE);
+                progressBar.setVisibility(View.INVISIBLE);
             }
             return;
         }
         if (refreshStopButton != null) {
-            refreshStopButton.setContentDescription(loading ? "Stop" : "Reload");
+            refreshStopButton.setContentDescription(uiText(
+                    loading ? "停止加载" : "重新加载", loading ? "Stop" : "Reload"));
             updateButtonIcon(refreshStopButton, loading ? ICON_STOP : ICON_RELOAD);
         }
         if (progressBar != null) {
-            progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
+            progressBar.setVisibility(loading ? View.VISIBLE : View.INVISIBLE);
             if (!loading) {
                 progressBar.setProgress(0);
             }
@@ -3252,17 +3250,30 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     }
 
     private void showSettingsCenter() {
+        hideKeyboard(addressView);
         settingsController.show();
     }
 
     private void showBrowserActions() {
+        hideKeyboard(addressView);
         browserActionsController.show();
+    }
+
+    private void hideKeyboard(View view) {
+        if (view == null) {
+            return;
+        }
+        InputMethodManager inputMethodManager =
+                (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (inputMethodManager != null) {
+            inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
     }
 
     LinearLayout createPanelRoot(String titleText, ScrollView scrollView, Runnable closeAction) {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(UI_PANEL_PADDING_DP), dp(10), dp(UI_PANEL_PADDING_DP), dp(12));
+        panel.setPadding(dp(UI_PANEL_PADDING_DP), dp(12), dp(UI_PANEL_PADDING_DP), dp(16));
         panel.setTag(TAG_PANEL_ROOT);
 
         LinearLayout header = new LinearLayout(this);
@@ -3277,10 +3288,11 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         header.addView(title, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button close = createPanelButton(uiText("关闭", "Close"));
-        close.setContentDescription("Close " + titleText);
+        Button close = createToolbarIconButton(uiText("关闭", "Close"), ICON_CLOSE);
+        close.setContentDescription(uiText("关闭", "Close") + " " + titleText);
         close.setOnClickListener(v -> closeAction.run());
-        header.addView(close, new LinearLayout.LayoutParams(dp(82), dp(UI_CONTROL_HEIGHT_DP)));
+        header.addView(close, new LinearLayout.LayoutParams(
+                dp(UI_ICON_TOUCH_SIZE_DP), dp(UI_ICON_TOUCH_SIZE_DP)));
         panel.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -3295,14 +3307,14 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             LinearLayout root, String label, int iconKind, Runnable action) {
         TextView row = new TextView(this);
         row.setText(label);
-        row.setTextSize(16);
+        row.setTextSize(15);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setTag(TAG_ACTION_ROW);
         row.setClickable(true);
         row.setFocusable(true);
         row.setMinHeight(dp(UI_CONTROL_HEIGHT_DP));
         row.setContentDescription(label);
-        BrowserPalette palette = shouldUseDarkTheme() ? createDarkPalette() : createLightPalette();
+        BrowserPalette palette = resolvedTheme();
         BrowserIconDrawable icon = new BrowserIconDrawable(iconKind, palette.textPrimary, dp(22));
         row.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null);
         row.setCompoundDrawablePadding(dp(14));
@@ -3334,7 +3346,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                     : "Saved. The setting will apply when web pages are opened.", Toast.LENGTH_SHORT).show();
             return;
         }
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle(isChineseUi() ? "更改用户代理？" : "Change user agent?")
                 .setMessage("Changing the user agent reloads open web pages and may discard unsaved form input.")
                 .setNegativeButton("Cancel", (dialog, which) -> syncUserAgentSelection())
@@ -3343,7 +3355,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                     ensureUserAgentApplied(getActiveTab(), true);
                 })
                 .setOnCancelListener(dialog -> syncUserAgentSelection())
-                .show();
+                );
     }
 
     private void persistUserAgentMode(String mode) {
@@ -3412,8 +3424,10 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             themeModeGroup.check(lightThemeButton.getId());
         } else if (THEME_DARK.equals(mode)) {
             themeModeGroup.check(darkThemeButton.getId());
-        } else {
+        } else if (THEME_SYSTEM.equals(mode)) {
             themeModeGroup.check(systemThemeButton.getId());
+        } else {
+            themeModeGroup.check(appThemeButton.getId());
         }
         updatingThemeSelection = false;
     }
@@ -3437,7 +3451,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         if (settingsPanelRoot == null) {
             return;
         }
-        BrowserPalette palette = shouldUseDarkTheme() ? createDarkPalette() : createLightPalette();
+        BrowserPalette palette = resolvedTheme();
         applyPaletteToNativeChrome(settingsPanelRoot, palette);
         applyBrowserDialogTheme(settingsDialog);
     }
@@ -3446,7 +3460,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         if (browserActionsPanelRoot == null) {
             return;
         }
-        BrowserPalette palette = shouldUseDarkTheme() ? createDarkPalette() : createLightPalette();
+        BrowserPalette palette = resolvedTheme();
         applyPaletteToNativeChrome(browserActionsPanelRoot, palette);
         applyBrowserDialogTheme(browserActionsDialog);
     }
@@ -3506,13 +3520,22 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         applyBrowserDialogTheme(dialog);
     }
 
+    /** Shows a platform dialog with the browser's current theme applied. */
+    void showThemed(AlertDialog.Builder builder) {
+        if (builder == null) {
+            return;
+        }
+        showBrowserDialog(builder.create());
+    }
+
     void applyBrowserDialogTheme(AlertDialog dialog) {
         if (dialog == null || !dialog.isShowing() || dialog.getWindow() == null) {
             return;
         }
-        BrowserPalette palette = shouldUseDarkTheme() ? createDarkPalette() : createLightPalette();
+        BrowserPalette palette = resolvedTheme();
         dialog.getWindow().setBackgroundDrawable(createRoundedBackground(
-                palette.surface, palette.border, UI_PANEL_RADIUS_DP, 1));
+                palette.surfaceRaised, palette.border, UI_PANEL_RADIUS_DP, 0));
+        dialog.getWindow().setDimAmount(palette.dark ? 0.35f : 0.15f);
         applyPaletteToNativeChrome(dialog.getWindow().getDecorView(), palette);
     }
 
@@ -3568,16 +3591,16 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     }
 
     void confirmClearHistory() {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Clear history?")
                 .setMessage("Recent history will be cleared.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Clear", (dialog, which) -> clearHistory())
-                .show();
+                );
     }
 
     void showClearRecentHistoryOptions() {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Clear recent history")
                 .setItems(new CharSequence[]{
                         "Last hour",
@@ -3595,34 +3618,34 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                         confirmClearAllHistoryFromRecentEntry();
                     }
                 })
-                .show();
+                );
     }
 
     private void confirmClearHistoryRange(long durationMs) {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Clear history?")
                 .setMessage("Browsing history from this range will be cleared. Bookmarks and saved tabs will not be cleared.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Clear", (dialog, which) -> clearHistoryRange(durationMs))
-                .show();
+                );
     }
 
     private void confirmClearAllHistoryFromRecentEntry() {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Clear all history?")
                 .setMessage("All browsing history will be cleared. Saved tabs will be cleared and Restore tabs will be turned off. Bookmarks will not be cleared.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Clear", (dialog, which) -> clearHistory())
-                .show();
+                );
     }
 
     void confirmClearBookmarks() {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Clear bookmarks?")
                 .setMessage("All saved bookmarks will be cleared.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Clear", (dialog, which) -> clearBookmarks())
-                .show();
+                );
     }
 
     void confirmExportBookmarks() {
@@ -3632,12 +3655,12 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             return;
         }
 
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Export bookmarks?")
                 .setMessage("The export file may contain private links.\n\nOnly bookmarks will be exported. Browsing history will not be exported.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Export", (dialog, which) -> startBookmarkExportDocument())
-                .show();
+                );
     }
 
     void confirmExportBookmarksHtml() {
@@ -3647,12 +3670,12 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             return;
         }
 
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Export bookmarks HTML?")
                 .setMessage("The export file may contain private links.\n\nOnly bookmarks will be exported. Browsing history will not be exported.\n\nFavicons and icons will not be exported.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Export", (dialog, which) -> startBookmarkHtmlExportDocument())
-                .show();
+                );
     }
 
     private void startBookmarkExportDocument() {
@@ -3820,12 +3843,12 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                 + "\n\nOnly bookmarks will be imported."
                 + "\nBrowsing history will not be imported."
                 + "\nImported URLs will not be opened automatically.";
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Import bookmarks?")
                 .setMessage(message)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Import", (dialog, which) -> applyBookmarksImport(result))
-                .show();
+                );
     }
 
     private void applyBookmarksImport(BrowserStore.ImportResult preview) {
@@ -4157,7 +4180,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     }
 
     private void showBookmarkItemMenu(BrowserStore.BrowserItem item) {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle(resolveDisplayTitle(item))
                 .setItems(new CharSequence[]{"Open", "Edit bookmark", "Delete bookmark"}, (dialog, which) -> {
                     if (which == 0) {
@@ -4168,11 +4191,11 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                         confirmDeleteBookmark(item);
                     }
                 })
-                .show();
+                );
     }
 
     private void showHistoryItemMenu(BrowserStore.BrowserItem item) {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle(resolveDisplayTitle(item))
                 .setItems(new CharSequence[]{"Open", "Delete history item"}, (dialog, which) -> {
                     if (which == 0) {
@@ -4181,16 +4204,16 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                         confirmDeleteHistoryItem(item);
                     }
                 })
-                .show();
+                );
     }
 
     private void confirmDeleteBookmark(BrowserStore.BrowserItem item) {
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Delete bookmark?")
                 .setMessage(buildItemSummary(item))
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> deleteBookmark(item))
-                .show();
+                );
     }
 
     private void deleteBookmark(BrowserStore.BrowserItem item) {
@@ -4237,7 +4260,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         urlParams.topMargin = dp(8);
         content.addView(urlInput, urlParams);
 
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Edit bookmark")
                 .setView(content)
                 .setNegativeButton("Cancel", null)
@@ -4246,7 +4269,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                         titleInput.getText().toString(),
                         urlInput.getText().toString()
                 ))
-                .show();
+                );
     }
 
     private void updateBookmark(BrowserStore.BrowserItem item, String title, String url) {
@@ -4279,12 +4302,12 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     private void confirmDeleteHistoryItem(BrowserStore.BrowserItem item) {
         String message = buildItemSummary(item)
                 + "\n\nOnly this history item will be deleted. Bookmarks and saved tabs will not be cleared.";
-        new AlertDialog.Builder(this)
+        showThemed(new AlertDialog.Builder(this)
                 .setTitle("Delete history item?")
                 .setMessage(message)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> deleteHistoryItem(item))
-                .show();
+                );
     }
 
     private void deleteHistoryItem(BrowserStore.BrowserItem item) {
@@ -4346,13 +4369,13 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     }
 
 
-    private String getThemeMode() {
+    String getThemeMode() {
         String mode = getSharedPreferences(UI_PREFS_NAME, MODE_PRIVATE)
-                .getString(KEY_THEME_MODE, THEME_SYSTEM);
-        if (THEME_LIGHT.equals(mode) || THEME_DARK.equals(mode)) {
+                .getString(KEY_THEME_MODE, THEME_APP);
+        if (THEME_LIGHT.equals(mode) || THEME_DARK.equals(mode) || THEME_SYSTEM.equals(mode)) {
             return mode;
         }
-        return THEME_SYSTEM;
+        return THEME_APP;
     }
 
     String getUiLanguage() {
@@ -4370,55 +4393,60 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
     }
 
     boolean shouldUseDarkTheme() {
-        String mode = getThemeMode();
-        if (THEME_DARK.equals(mode)) {
-            return true;
-        }
-        if (THEME_LIGHT.equals(mode)) {
-            return false;
-        }
+        return resolvedTheme().dark;
+    }
+
+    boolean isSystemDark() {
         int nightMode = getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK;
         return nightMode == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    private BrowserPalette createLightPalette() {
-        return new BrowserPalette(
-                0xFFF5F4F7,
-                0xFFFFFFFF,
-                0xFFEFEDF2,
-                0xFF242129,
-                0xFF6D6873,
-                0xFFDDD9E2,
-                0xFF7652D8,
-                0xFF6541C5,
-                0xFFFFFFFF,
-                0xFFB33845,
-                0xFFF5F4F7,
-                0xFFABABAB
-        );
+    BrowserPalette resolvedTheme() {
+        return BrowserPalette.resolve(this, getThemeMode(), isSystemDark());
     }
 
-    private BrowserPalette createDarkPalette() {
-        return new BrowserPalette(
-                0xFF1D1B20,
-                0xFF252329,
-                0xFF302D34,
-                0xFFE5E0E8,
-                0xFFAAA3AF,
-                0xFF403B46,
-                0xFFA985FF,
-                0xFFB99CFF,
-                0xFFFFFFFF,
-                0xFFFF8C98,
-                0xFF1D1B20,
-                0xFF6D6873
-        );
+    /** Script that reads the Obsidian workspace's effective design tokens. */
+    public static String hostThemeProbeScript() {
+        return BrowserPalette.HOST_PROBE_JS;
     }
 
-    void applyBrowserTheme(boolean dark) {
-        BrowserPalette palette = dark ? createDarkPalette() : createLightPalette();
-        applySystemBars(palette, dark);
+    /** Applies a theme probed from the trusted local Obsidian workspace page. */
+    public boolean applyHostTheme(String hostResult) {
+        BrowserPalette palette = BrowserPalette.fromHostResult(hostResult);
+        if (palette == null) {
+            return false;
+        }
+        BrowserPalette.setLastHostTheme(palette);
+        BrowserPalette.remember(this, palette);
+        appliedDarkTheme = palette.dark;
+        if (THEME_APP.equals(getThemeMode())) {
+            applyBrowserTheme();
+            refreshOpenDialogs();
+        }
+        return true;
+    }
+
+    public void onHostConfigurationChanged() {
+        if (THEME_APP.equals(getThemeMode()) || THEME_SYSTEM.equals(getThemeMode())) {
+            appliedDarkTheme = shouldUseDarkTheme();
+            applyBrowserTheme();
+            refreshOpenDialogs();
+        }
+    }
+
+    private void refreshOpenDialogs() {
+        if (settingsDialog != null && settingsDialog.isShowing()) {
+            applySettingsTheme();
+        }
+        if (browserActionsDialog != null && browserActionsDialog.isShowing()) {
+            applyBrowserActionsTheme();
+        }
+    }
+
+    void applyBrowserTheme() {
+        BrowserPalette palette = resolvedTheme();
+        applySystemBars(palette, palette.dark);
         if (rootView == null) {
             return;
         }
@@ -4427,6 +4455,9 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         if (toolbarView != null) {
             toolbarView.setBackgroundColor(palette.surface);
         }
+        if (toolbarDivider != null) {
+            toolbarDivider.setBackgroundColor(palette.border);
+        }
         if (browserFrame != null) {
             browserFrame.setBackgroundColor(palette.background);
         }
@@ -4434,15 +4465,15 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             findBar.setBackground(createRoundedBackground(
                     palette.surfaceRaised,
                     palette.border,
-                    UI_PANEL_RADIUS_DP,
-                    1
+                    UI_COMPACT_RADIUS_DP,
+                    0
             ));
         }
         if (errorView != null) {
             errorView.setBackgroundColor(palette.background);
             if (errorView.getChildCount() > 0) {
                 errorView.getChildAt(0).setBackground(createRoundedBackground(
-                        palette.surface, palette.border, UI_PANEL_RADIUS_DP, 1));
+                        palette.surfaceRaised, palette.border, UI_PANEL_RADIUS_DP, 1));
             }
         }
         if (titleView != null) {
@@ -4455,7 +4486,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             errorMessageView.setTextColor(palette.textSecondary);
         }
         if (workspaceBridge != null) {
-            workspaceBridge.sendTheme(dark ? THEME_DARK : THEME_LIGHT);
+            workspaceBridge.sendTheme(palette);
         }
     }
 
@@ -4466,16 +4497,18 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         Object tag = view.getTag();
         if (TAG_PANEL_ROOT.equals(tag)) {
             view.setBackground(createRoundedBackground(
-                    palette.surface, palette.border, UI_PANEL_RADIUS_DP, 1));
+                    palette.surfaceRaised, palette.border, UI_PANEL_RADIUS_DP, 0));
         } else if (TAG_SELECTED_LIST_ROW.equals(tag)) {
-            view.setBackground(createButtonBackground(
-                    palette.surfaceRaised, palette.accent, palette.surfaceRaised, UI_ICON_RADIUS_DP));
+            view.setBackground(createFlatButtonBackground(
+                    palette.selected, palette.hover, UI_LIST_RADIUS_DP));
         } else if (TAG_LIST_ROW.equals(tag)) {
-            view.setBackground(createButtonBackground(
-                    palette.surface, palette.border, palette.surfaceRaised, UI_ICON_RADIUS_DP));
+            view.setBackground(createFlatButtonBackground(
+                    android.graphics.Color.TRANSPARENT, palette.hover, UI_LIST_RADIUS_DP));
         } else if (TAG_EMPTY_STATE.equals(tag)) {
-            view.setBackground(createRoundedBackground(
-                    palette.surfaceRaised, palette.border, UI_ICON_RADIUS_DP, 1));
+            view.setBackground(null);
+        } else if (TAG_ACTION_ROW.equals(tag)) {
+            view.setBackground(createFlatButtonBackground(
+                    android.graphics.Color.TRANSPARENT, palette.hover, 8));
         }
 
         if (view instanceof RadioButton) {
@@ -4486,15 +4519,21 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             styleBrowserButton((Button) view, palette);
         } else if (view instanceof EditText) {
             EditText input = (EditText) view;
+            boolean focused = input.hasFocus();
             input.setTextColor(palette.textPrimary);
-            input.setHintTextColor(palette.textSecondary);
+            input.setHintTextColor(palette.textFaint);
+            int radius = TAG_BROWSER_INPUT.equals(input.getTag())
+                    ? UI_ADDRESS_RADIUS_DP
+                    : TAG_COMPACT_INPUT.equals(input.getTag())
+                    ? UI_COMPACT_RADIUS_DP
+                    : UI_INPUT_RADIUS_DP;
             input.setBackground(createRoundedBackground(
                     palette.inputBackground,
-                    input.hasFocus() ? palette.accent : palette.border,
-                    UI_INPUT_RADIUS_DP,
-                    1
+                    focused ? palette.accent : palette.border,
+                    radius,
+                    focused ? 2 : 0
             ));
-            input.setPadding(dp(10), dp(6), dp(10), dp(6));
+            input.setPadding(dp(16), dp(6), dp(16), dp(6));
             if (TAG_COMPACT_INPUT.equals(input.getTag())) {
                 input.setMinHeight(dp(UI_COMPACT_CONTROL_HEIGHT_DP));
                 input.setMinimumHeight(dp(UI_COMPACT_CONTROL_HEIGHT_DP));
@@ -4506,17 +4545,18 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             }
         } else if (view instanceof TextView) {
             TextView textView = (TextView) view;
-            textView.setTextColor(TAG_MUTED_TEXT.equals(textView.getTag())
-                            || TAG_SECTION_TITLE.equals(textView.getTag())
-                            || TAG_EMPTY_STATE.equals(textView.getTag())
-                    ? palette.textSecondary
-                    : palette.textPrimary);
-            if (TAG_ACTION_ROW.equals(textView.getTag())) {
-                textView.setBackground(createButtonBackground(
-                        palette.surface, palette.border, palette.surfaceRaised, 8));
-                textView.setPadding(dp(12), dp(5), dp(12), dp(5));
+            boolean muted = TAG_MUTED_TEXT.equals(textView.getTag())
+                    || TAG_SECTION_TITLE.equals(textView.getTag())
+                    || TAG_EMPTY_STATE.equals(textView.getTag());
+            textView.setTextColor(muted ? palette.textSecondary : palette.textPrimary);
+            if (TAG_SECTION_TITLE.equals(textView.getTag())) {
+                textView.setTextSize(14);
+                textView.setTypeface(Typeface.DEFAULT_BOLD);
             } else if (TAG_EMPTY_STATE.equals(textView.getTag())) {
+                textView.setPadding(dp(8), dp(12), dp(8), dp(12));
+            } else if (TAG_ACTION_ROW.equals(textView.getTag())) {
                 textView.setPadding(dp(12), dp(10), dp(12), dp(10));
+                textView.setMinHeight(dp(48));
             }
         } else if (view instanceof ProgressBar && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             ProgressBar progress = (ProgressBar) view;
@@ -4525,7 +4565,8 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
             progress.setIndeterminateTintList(ColorStateList.valueOf(palette.accent));
         }
         if (view instanceof TextView) {
-            tintBrowserIcons((TextView) view, palette.textPrimary);
+            tintBrowserIcons((TextView) view, TAG_TOOLBAR_ICON.equals(tag)
+                    ? palette.textSecondary : palette.textPrimary);
         }
 
         if (view instanceof ViewGroup) {
@@ -4538,7 +4579,8 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
 
     private void stylePanelRadioButton(RadioButton button, BrowserPalette palette) {
         button.setTextColor(palette.textPrimary);
-        button.setPadding(dp(10), dp(4), dp(10), dp(4));
+        button.setTextSize(15);
+        button.setPadding(dp(4), dp(4), dp(4), dp(4));
         button.setMinHeight(dp(UI_CONTROL_HEIGHT_DP));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             button.setButtonTintList(new ColorStateList(
@@ -4547,16 +4589,17 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                             new int[]{android.R.attr.state_checked},
                             new int[]{}
                     },
-                    new int[]{palette.disabled, palette.accent, palette.textSecondary}
+                    new int[]{palette.disabled, palette.accent, palette.textFaint}
             ));
         }
-        button.setBackground(createButtonBackground(
-                palette.surface, palette.border, palette.surfaceRaised, UI_ICON_RADIUS_DP));
+        button.setBackground(createFlatButtonBackground(
+                android.graphics.Color.TRANSPARENT, palette.hover, UI_LIST_RADIUS_DP));
     }
 
     private void stylePanelSwitch(Switch control, BrowserPalette palette) {
         control.setTextColor(palette.textPrimary);
-        control.setPadding(dp(10), dp(4), dp(10), dp(4));
+        control.setTextSize(15);
+        control.setPadding(dp(4), dp(4), dp(4), dp(4));
         control.setMinHeight(dp(UI_CONTROL_HEIGHT_DP));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             control.setThumbTintList(new ColorStateList(
@@ -4565,7 +4608,7 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                             new int[]{android.R.attr.state_checked},
                             new int[]{}
                     },
-                    new int[]{palette.disabled, palette.accent, palette.textSecondary}
+                    new int[]{palette.disabled, palette.accentText, palette.textSecondary}
             ));
             control.setTrackTintList(new ColorStateList(
                     new int[][]{
@@ -4573,17 +4616,21 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                             new int[]{android.R.attr.state_checked},
                             new int[]{}
                     },
-                    new int[]{palette.border, palette.accentPressed, palette.border}
+                    new int[]{palette.border, palette.accent, palette.borderHover}
             ));
         }
-        control.setBackground(createButtonBackground(
-                palette.surface, palette.border, palette.surfaceRaised, UI_ICON_RADIUS_DP));
+        control.setBackground(createFlatButtonBackground(
+                android.graphics.Color.TRANSPARENT, palette.hover, UI_LIST_RADIUS_DP));
     }
 
     private void styleBrowserButton(Button button, BrowserPalette palette) {
         button.setAllCaps(false);
         boolean primary = TAG_PRIMARY_BUTTON.equals(button.getTag());
         boolean danger = TAG_DANGER_BUTTON.equals(button.getTag());
+        boolean toolbarIcon = TAG_TOOLBAR_ICON.equals(button.getTag());
+        if (!toolbarIcon) {
+            button.setTextSize(15);
+        }
         button.setTextColor(new ColorStateList(
                 new int[][]{
                         new int[]{-android.R.attr.state_enabled},
@@ -4593,36 +4640,37 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
                         primary ? palette.accentText : danger ? palette.danger : palette.textPrimary}
         ));
         if (primary) {
-            button.setBackground(createButtonBackground(
-                    palette.accent, palette.accent, palette.accentPressed, UI_BUTTON_RADIUS_DP));
+            button.setBackground(createFlatButtonBackground(
+                    palette.accent, palette.accentPressed, UI_BUTTON_RADIUS_DP));
         } else if (danger) {
-            button.setBackground(createButtonBackground(
-                    palette.surface, palette.danger, palette.surfaceRaised, UI_BUTTON_RADIUS_DP));
-        } else if (TAG_TOOLBAR_ICON.equals(button.getTag())
-                || TAG_COMPACT_BUTTON.equals(button.getTag())
-                || TAG_SHELL_BUTTON.equals(button.getTag())) {
-            button.setBackground(createButtonBackground(
-                    palette.surface, palette.border, palette.surfaceRaised, UI_ICON_RADIUS_DP));
+            button.setBackground(createFlatButtonBackground(
+                    android.graphics.Color.TRANSPARENT, palette.hover, UI_BUTTON_RADIUS_DP));
+        } else if (toolbarIcon) {
+            button.setBackground(createFlatButtonBackground(
+                    android.graphics.Color.TRANSPARENT, palette.hover, UI_ICON_RADIUS_DP));
+        } else if (TAG_COMPACT_BUTTON.equals(button.getTag())) {
+            button.setBackground(createFlatButtonBackground(
+                    palette.surfaceRaised, palette.hover, UI_COMPACT_RADIUS_DP));
         } else {
-            button.setBackground(createButtonBackground(
-                    palette.surfaceRaised, palette.border, palette.surface, UI_ICON_RADIUS_DP));
+            button.setBackground(createFlatButtonBackground(
+                    palette.surfaceRaised, palette.hover, UI_BUTTON_RADIUS_DP));
         }
-        if (TAG_TOOLBAR_ICON.equals(button.getTag())) {
-            button.setPadding(dp(7), dp(7), dp(7), dp(7));
+        if (toolbarIcon) {
+            button.setPadding(dp(12), dp(12), dp(12), dp(12));
             button.setMinHeight(dp(UI_ICON_TOUCH_SIZE_DP));
             button.setMinimumHeight(dp(UI_ICON_TOUCH_SIZE_DP));
-            button.setMinWidth(0);
-            button.setMinimumWidth(0);
+            button.setMinWidth(dp(UI_ICON_TOUCH_SIZE_DP));
+            button.setMinimumWidth(dp(UI_ICON_TOUCH_SIZE_DP));
         } else if (TAG_COMPACT_BUTTON.equals(button.getTag())) {
-            button.setPadding(dp(10), dp(5), dp(10), dp(5));
+            button.setPadding(dp(14), dp(6), dp(14), dp(6));
             button.setMinHeight(dp(UI_COMPACT_CONTROL_HEIGHT_DP));
             button.setMinimumHeight(dp(UI_COMPACT_CONTROL_HEIGHT_DP));
         } else if (primary || danger || TAG_SHELL_BUTTON.equals(button.getTag())) {
-            button.setPadding(dp(12), dp(6), dp(12), dp(6));
+            button.setPadding(dp(16), dp(8), dp(16), dp(8));
             button.setMinHeight(dp(UI_CONTROL_HEIGHT_DP));
             button.setMinimumHeight(dp(UI_CONTROL_HEIGHT_DP));
         } else {
-            button.setPadding(dp(10), dp(8), dp(10), dp(8));
+            button.setPadding(dp(16), dp(8), dp(16), dp(8));
             button.setMinHeight(dp(48));
         }
     }
@@ -4636,20 +4684,19 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         }
     }
 
-    private StateListDrawable createButtonBackground(
+    private StateListDrawable createFlatButtonBackground(
             int normalColor,
-            int borderColor,
             int pressedColor,
             int radiusDp
     ) {
         StateListDrawable drawable = new StateListDrawable();
         drawable.addState(
                 new int[]{android.R.attr.state_pressed},
-                createRoundedBackground(pressedColor, borderColor, radiusDp, 1)
+                createRoundedBackground(pressedColor, 0, radiusDp, 0)
         );
         drawable.addState(
                 new int[]{},
-                createRoundedBackground(normalColor, borderColor, radiusDp, 1)
+                createRoundedBackground(normalColor, 0, radiusDp, 0)
         );
         return drawable;
     }
@@ -4679,12 +4726,14 @@ public class BrowserScreen extends android.content.ContextWrapper implements Mar
         final int baseBottom = view.getPaddingBottom();
         view.setOnApplyWindowInsetsListener((target, insets) -> {
             int safeTop = insets == null ? 0 : insets.getSystemWindowInsetTop();
+            int safeBottom = insets == null ? 0 : insets.getSystemWindowInsetBottom();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                     && insets != null
                     && insets.getDisplayCutout() != null) {
                 safeTop = Math.max(safeTop, insets.getDisplayCutout().getSafeInsetTop());
+                safeBottom = Math.max(safeBottom, insets.getDisplayCutout().getSafeInsetBottom());
             }
-            target.setPadding(baseLeft, baseTop + safeTop, baseRight, baseBottom);
+            target.setPadding(baseLeft, baseTop + safeTop, baseRight, baseBottom + safeBottom);
             return insets;
         });
         view.post(view::requestApplyInsets);

@@ -30,7 +30,7 @@ final class SettingsController {
         activity.settingsContentView.setFillViewport(true);
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(activity.dp(16), activity.dp(4), activity.dp(16), activity.dp(24));
+        content.setPadding(0, activity.dp(4), 0, activity.dp(16));
         activity.settingsContentView.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -68,6 +68,7 @@ final class SettingsController {
         activity.resumeTabsButton = null;
         activity.resumeTabsStatusView = null;
         activity.themeModeGroup = null;
+        activity.appThemeButton = null;
         activity.systemThemeButton = null;
         activity.lightThemeButton = null;
         activity.darkThemeButton = null;
@@ -84,20 +85,38 @@ final class SettingsController {
 
         activity.themeModeGroup = new RadioGroup(activity);
         activity.themeModeGroup.setOrientation(RadioGroup.VERTICAL);
+        activity.appThemeButton = createRadioButton(activity.uiText(
+                "跟随应用", "Follow app"));
         activity.systemThemeButton = createRadioButton(activity.uiText("跟随系统", "Follow system"));
         activity.lightThemeButton = createRadioButton(activity.uiText("浅色", "Light"));
         activity.darkThemeButton = createRadioButton(activity.uiText("深色", "Dark"));
+        activity.themeModeGroup.addView(activity.appThemeButton);
         activity.themeModeGroup.addView(activity.systemThemeButton);
         activity.themeModeGroup.addView(activity.lightThemeButton);
         activity.themeModeGroup.addView(activity.darkThemeButton);
         root.addView(activity.themeModeGroup, buttonParams(activity.dp(8)));
+
+        TextView themeHint = new TextView(activity);
+        themeHint.setText(activity.uiText(
+                "跟随应用会使用笔记工作区当前的主题；独立打开浏览器时使用上次同步的主题。",
+                "Follow app uses the note workspace theme; a standalone browser uses the last synced theme."));
+        themeHint.setTextSize(12);
+        themeHint.setTag(BrowserActivity.TAG_MUTED_TEXT);
+        LinearLayout.LayoutParams themeHintParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        themeHintParams.topMargin = activity.dp(4);
+        root.addView(themeHint, themeHintParams);
+
         activity.syncThemeSelection();
         activity.themeModeGroup.setOnCheckedChangeListener((group, checkedId) -> {
             if (activity.updatingThemeSelection) {
                 return;
             }
-            String selectedMode = BrowserActivity.THEME_SYSTEM;
-            if (checkedId == activity.lightThemeButton.getId()) {
+            String selectedMode = BrowserActivity.THEME_APP;
+            if (checkedId == activity.systemThemeButton.getId()) {
+                selectedMode = BrowserActivity.THEME_SYSTEM;
+            } else if (checkedId == activity.lightThemeButton.getId()) {
                 selectedMode = BrowserActivity.THEME_LIGHT;
             } else if (checkedId == activity.darkThemeButton.getId()) {
                 selectedMode = BrowserActivity.THEME_DARK;
@@ -108,7 +127,7 @@ final class SettingsController {
                     .apply();
             boolean dark = activity.shouldUseDarkTheme();
             activity.appliedDarkTheme = dark;
-            activity.applyBrowserTheme(dark);
+            activity.applyBrowserTheme();
             activity.applySettingsTheme();
         });
     }

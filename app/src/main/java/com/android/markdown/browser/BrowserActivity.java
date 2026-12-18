@@ -101,6 +101,7 @@ public class BrowserActivity extends Activity {
     static final String UI_LANGUAGE_EN = BrowserScreen.UI_LANGUAGE_EN;
     static final String UA_MODE_MOBILE = BrowserScreen.UA_MODE_MOBILE;
     static final String UA_MODE_DESKTOP = BrowserScreen.UA_MODE_DESKTOP;
+    static final String THEME_APP = BrowserScreen.THEME_APP;
     static final String THEME_SYSTEM = BrowserScreen.THEME_SYSTEM;
     static final String THEME_LIGHT = BrowserScreen.THEME_LIGHT;
     static final String THEME_DARK = BrowserScreen.THEME_DARK;

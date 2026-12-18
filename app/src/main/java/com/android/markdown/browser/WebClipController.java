@@ -102,29 +102,29 @@ import java.util.TimeZone;
 
 final class WebClipController {
     private final BrowserScreen activity;
-    private static final long PRIVATE_CLIP_POC_TTL_MS = 10 * 60 * 1000L;
-    private static final int PRIVATE_CLIP_POC_MAX_CLIPS = 20;
-    private static final int PRIVATE_CLIP_POC_MAX_BYTES = 10 * 1024;
-    private static final int PRIVATE_CLIP_BRIDGE_MAX_BYTES = 12 * 1024;
-    private static final String PRIVATE_CLIP_POC_DIR = "browser_clips";
-    private static final String PRIVATE_CLIP_POC_METHOD = "private-cache-token-poc";
-    private static final String READABLE_TEXT_CLIP_METHOD = "readability-text-clip";
-    private static final int DEFAULT_READABLE_TEXT_CLIP_BYTES = 5 * 1024;
-    private static final int MAX_READABLE_TEXT_CLIP_BYTES = 10 * 1024;
-    private static final int MIN_READABLE_TEXT_CLIP_CODE_POINTS = 80;
-    private static final int READABLE_TEXT_CLIP_PREVIEW_CODE_POINTS = 260;
-    private static final int HTML_MARKDOWN_PREVIEW_CODE_POINTS = 131_072;
-    private static final int HTML_MARKDOWN_SOURCE_URL_MAX_BYTES = 4_096;
-    private static final int HTML_MARKDOWN_SOURCE_TITLE_MAX_BYTES = 512;
-    private static final int HTML_MARKDOWN_NOTE_NAME_MAX_CODE_POINTS = 200;
-    private static final int HTML_MARKDOWN_SCHEMA_MAX_BYTES = 4_456_448;
-    private static final String HTML_MARKDOWN_CLIP_KIND = "html-markdown-clip";
-    private static final int MAX_NOTE_URI_LENGTH = 8000;
-    private static final int MAX_NOTE_BASENAME_LENGTH = 100;
-    private static final int MAX_SELECTED_TEXT_CODE_POINTS = 3000;
-    private static final int MAX_READABILITY_EXCERPT_CODE_POINTS = 2000;
-    private static final int MIN_READABILITY_EXCERPT_CODE_POINTS = 20;
-    private static final String READABILITY_ASSET_PATH = "public/lib/readability.js";
+    private static final long PRIVATE_CLIP_POC_TTL_MS = 10 * 60 * 1000L;
+    private static final int PRIVATE_CLIP_POC_MAX_CLIPS = 20;
+    private static final int PRIVATE_CLIP_POC_MAX_BYTES = 10 * 1024;
+    private static final int PRIVATE_CLIP_BRIDGE_MAX_BYTES = 12 * 1024;
+    private static final String PRIVATE_CLIP_POC_DIR = "browser_clips";
+    private static final String PRIVATE_CLIP_POC_METHOD = "private-cache-token-poc";
+    private static final String READABLE_TEXT_CLIP_METHOD = "readability-text-clip";
+    private static final int DEFAULT_READABLE_TEXT_CLIP_BYTES = 5 * 1024;
+    private static final int MAX_READABLE_TEXT_CLIP_BYTES = 10 * 1024;
+    private static final int MIN_READABLE_TEXT_CLIP_CODE_POINTS = 80;
+    private static final int READABLE_TEXT_CLIP_PREVIEW_CODE_POINTS = 260;
+    private static final int HTML_MARKDOWN_PREVIEW_CODE_POINTS = 131_072;
+    private static final int HTML_MARKDOWN_SOURCE_URL_MAX_BYTES = 4_096;
+    private static final int HTML_MARKDOWN_SOURCE_TITLE_MAX_BYTES = 512;
+    private static final int HTML_MARKDOWN_NOTE_NAME_MAX_CODE_POINTS = 200;
+    private static final int HTML_MARKDOWN_SCHEMA_MAX_BYTES = 4_456_448;
+    private static final String HTML_MARKDOWN_CLIP_KIND = "html-markdown-clip";
+    private static final int MAX_NOTE_URI_LENGTH = 8000;
+    private static final int MAX_NOTE_BASENAME_LENGTH = 100;
+    private static final int MAX_SELECTED_TEXT_CODE_POINTS = 3000;
+    private static final int MAX_READABILITY_EXCERPT_CODE_POINTS = 2000;
+    private static final int MIN_READABILITY_EXCERPT_CODE_POINTS = 20;
+    private static final String READABILITY_ASSET_PATH = "public/lib/readability.js";
     private String readabilityJavascript;
     private HtmlToMarkdownWorker htmlToMarkdownWorker;
     private AlertDialog htmlMarkdownProgressDialog;
@@ -228,12 +228,12 @@ final class WebClipController {
         String noteName = buildLinkNoteName(pageTitle, host, savedAt);
         String markdownContent = buildLinkNoteMarkdown(pageTitle, host, url, savedAt);
 
-        new AlertDialog.Builder(activity)
+        activity.showThemed(new AlertDialog.Builder(activity)
                 .setTitle("Save link as note?")
                 .setMessage("Only the page title, URL, and time will be saved as a Markdown note.\n\nPage content will not be saved.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Save", (dialog, which) -> openObsidianNewNote(noteName, markdownContent))
-                .show();
+                );
     }
 
     void savePageExcerptAsMarkdownNote() {
@@ -469,7 +469,7 @@ final class WebClipController {
         final String finalPageTitle = pageTitle;
         final String finalUrl = url;
 
-        new AlertDialog.Builder(activity)
+        activity.showThemed(new AlertDialog.Builder(activity)
                 .setTitle("Save page excerpt as note?")
                 .setMessage("A short readable excerpt from this page will be saved. Full page content will not be saved."
                         + "\n\nHost: " + host
@@ -494,8 +494,7 @@ final class WebClipController {
                     );
                     openObsidianNewNote(noteName, markdownContent,
                             "Page excerpt is too long to save as a note.");
-                })
-                .show();
+                }));
     }
 
     private void handleReadableTextClipJavascriptResult(BrowserActivity.Tab tab, String url, Uri pageUri, String rawResult) {
@@ -595,7 +594,7 @@ final class WebClipController {
 
         String host = activity.firstNonEmpty(pageUri == null ? null : pageUri.getHost(), "Web page");
         String pageTitle = activity.firstNonEmpty(activity.getCurrentPageTitle(), host, "Web page");
-        new AlertDialog.Builder(activity)
+        activity.showThemed(new AlertDialog.Builder(activity)
                 .setTitle("Save selected text as note?")
                 .setMessage("Only selected text, the page title, URL, and time will be saved. Full page content will not be saved."
                         + "\n\nHost: " + host
@@ -608,7 +607,7 @@ final class WebClipController {
                     openObsidianNewNote(noteName, markdownContent,
                             "Selected text is too long to save as a note.");
                 })
-                .show();
+                );
     }
 
     private SelectedTextResult parseSelectedTextResult(String rawResult) throws JSONException {
@@ -714,7 +713,7 @@ final class WebClipController {
         });
         updateMessage.run();
 
-        new AlertDialog.Builder(activity)
+        activity.showThemed(new AlertDialog.Builder(activity)
                 .setTitle("Save readable text clip as note?")
                 .setView(dialogView)
                 .setNegativeButton("Cancel", null)
@@ -732,8 +731,7 @@ final class WebClipController {
                     ReadableTextClipPayload payload = prepareReadableTextClipPayload(
                             pageTitle, host, url, readableText, originalCodePoints, selectedBytes[0], savedAt);
                     createReadableTextClip(tab, url, host, pageTitle, originalCodePoints, payload, savedAt);
-                })
-                .show();
+                }));
     }
 
     private String buildReadableTextClipDialogMessage(String host, int originalCodePoints,
@@ -895,12 +893,12 @@ final class WebClipController {
                 + "\n\nConversion is local. HTML and Markdown are not placed in a URI, notification, or clipboard. A temporary app-private cache file is created only after you choose Save and is deleted after import or failure."
                 + "\n\nThe browser WebView may retain HTTP response cache separately; this feature does not clear it.";
 
-        new AlertDialog.Builder(activity)
+        activity.showThemed(new AlertDialog.Builder(activity)
                 .setTitle("Save page as Markdown?")
                 .setMessage(message)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Continue", (dialog, which) -> beginHtmlMarkdownCapture(tab, url))
-                .show();
+                );
     }
 
     private void beginHtmlMarkdownCapture(BrowserActivity.Tab tab, String expectedUrl) {
@@ -986,7 +984,7 @@ final class WebClipController {
             if (htmlBytes > HtmlToMarkdownWorker.HTML_SOFT_LIMIT_BYTES) {
                 dismissHtmlMarkdownProgress();
                 final String largeHtml = html;
-                new AlertDialog.Builder(activity)
+                activity.showThemed(new AlertDialog.Builder(activity)
                         .setTitle("Large page")
                         .setMessage("This is a large page (" + htmlBytes
                                 + " bytes). Conversion may use more memory and take longer.")
@@ -995,7 +993,7 @@ final class WebClipController {
                                 startHtmlMarkdownConversion(largeHtml, sourceUrl, capturedTitle,
                                         htmlBytes, generation))
                         .setOnCancelListener(dialog -> cancelHtmlMarkdownTask(false))
-                        .show();
+                        );
             } else {
                 startHtmlMarkdownConversion(html, sourceUrl, capturedTitle, htmlBytes, generation);
             }
@@ -1074,7 +1072,7 @@ final class WebClipController {
         htmlMarkdownProgressDialog.setOnShowListener(dialog ->
                 htmlMarkdownProgressDialog.getButton(AlertDialog.BUTTON_NEGATIVE)
                         .setOnClickListener(view -> cancelHtmlMarkdownTask(true)));
-        htmlMarkdownProgressDialog.show();
+        activity.showBrowserDialog(htmlMarkdownProgressDialog);
     }
 
     private void updateHtmlMarkdownProgress(String stage) {
@@ -1198,7 +1196,7 @@ final class WebClipController {
                 }
             });
         });
-        previewDialog.show();
+        activity.showBrowserDialog(previewDialog);
     }
 
     private boolean writeAndOpenHtmlMarkdownClip(String noteName, String sourceUrl,
@@ -1456,12 +1454,12 @@ final class WebClipController {
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
-        new AlertDialog.Builder(activity)
+        activity.showThemed(new AlertDialog.Builder(activity)
                 .setTitle("Create private clip POC note?")
                 .setView(dialogView)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Save", (dialog, which) -> createPrivateClipPoc(selectedBytes[0]))
-                .show();
+                );
     }
 
     private void createPrivateClipPoc(int payloadBytes) {

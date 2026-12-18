@@ -1266,7 +1266,17 @@
 
   window.MarkdownWorkspaceNative = {
     onResult,
-    applyTheme(theme) { document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light'; },
+    applyTheme(theme) {
+      const root = document.documentElement;
+      if (theme && typeof theme === 'object') {
+        root.dataset.theme = theme.dark ? 'dark' : 'light';
+        Object.keys(theme).forEach((key) => {
+          if (key.startsWith('--')) root.style.setProperty(key, theme[key]);
+        });
+        return;
+      }
+      root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+    },
     refreshWorkspace,
     handleBack,
     canLeave,

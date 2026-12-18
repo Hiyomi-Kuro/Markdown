@@ -138,6 +138,7 @@ dialog input, dialog select { width: 100%; min-height: 42px; padding: 8px 10px; 
 
 @media (max-width: 720px) {
   .mobile-only { display: grid; }
+  .sidebar-scrim.mobile-only { display: none; }
   .vault-heading { min-width: 0; max-width: none; }
   .badge { display: none; }
   .work-area { grid-template-columns: minmax(0, 1fr); }

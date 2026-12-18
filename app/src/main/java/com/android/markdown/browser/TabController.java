@@ -25,15 +25,15 @@ final class TabController {
     void showTabsDialog() {
         if (host.tabs.isEmpty()) return;
 
-        AlertDialog dialog = new AlertDialog.Builder(host)
-                .setTitle("Tabs (" + host.tabs.size() + ")")
-                .create();
         ScrollView scrollView = new ScrollView(host);
+        scrollView.setFillViewport(true);
         LinearLayout content = new LinearLayout(host);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(host.dp(12), host.dp(8), host.dp(12), host.dp(8));
+        content.setPadding(0, host.dp(4), 0, host.dp(8));
         scrollView.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final AlertDialog dialog = new AlertDialog.Builder(host).create();
 
         for (int i = 0; i < host.tabs.size(); i++) {
             BrowserActivity.Tab tab = host.tabs.get(i);
@@ -42,7 +42,9 @@ final class TabController {
             LinearLayout row = new LinearLayout(host);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, host.dp(6), 0, host.dp(6));
+            row.setMinimumHeight(host.dp(56));
+            row.setPadding(host.dp(12), host.dp(6), host.dp(6), host.dp(6));
+            host.markPanelListRow(row, active);
 
             LinearLayout labels = new LinearLayout(host);
             labels.setOrientation(LinearLayout.VERTICAL);
@@ -59,6 +61,7 @@ final class TabController {
             TextView subtitleView = new TextView(host);
             subtitleView.setText(buildTabSubtitle(tab));
             subtitleView.setTextSize(12);
+            subtitleView.setTag(BrowserActivity.TAG_MUTED_TEXT);
             subtitleView.setSingleLine(true);
             subtitleView.setEllipsize(TextUtils.TruncateAt.END);
             labels.addView(subtitleView, new LinearLayout.LayoutParams(
@@ -67,83 +70,97 @@ final class TabController {
             row.addView(labels, new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-            Button closeButton = new Button(host);
-            closeButton.setText("Close");
+            Button closeButton = host.createToolbarIconButton(
+                    host.uiText("关闭标签页", "Close tab"), BrowserActivity.ICON_CLOSE);
             closeButton.setOnClickListener(v -> {
                 dialog.dismiss();
                 int index = host.findTabIndexById(tabId);
                 if (index >= 0) closeTabAt(index);
             });
             row.addView(closeButton, new LinearLayout.LayoutParams(
-                    host.dp(88), ViewGroup.LayoutParams.WRAP_CONTENT));
+                    host.dp(48), host.dp(48)));
 
             row.setOnClickListener(v -> {
                 dialog.dismiss();
                 int index = host.findTabIndexById(tabId);
                 if (index >= 0) switchToTab(index);
             });
-            content.addView(row, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowParams.topMargin = host.dp(4);
+            content.addView(row, rowParams);
         }
 
-        Button newTabButton = new Button(host);
-        newTabButton.setText("New tab");
+        Button newTabButton = host.createPrimaryPanelButton(
+                host.uiText("新建标签页", "New tab"));
         newTabButton.setOnClickListener(v -> {
             if (host.tabs.size() >= BrowserActivity.MAX_TABS) {
-                Toast.makeText(host, "Tab limit reached.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, host.uiText("已达到标签页上限。", "Tab limit reached."),
+                        Toast.LENGTH_SHORT).show();
                 return;
             }
             dialog.dismiss();
             host.openNewTab();
         });
-        content.addView(newTabButton, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams newTabParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        newTabParams.topMargin = host.dp(12);
+        content.addView(newTabButton, newTabParams);
 
-        Button closeOtherTabsButton = new Button(host);
-        closeOtherTabsButton.setText("Close other tabs");
+        Button closeOtherTabsButton = host.createPanelButton(
+                host.uiText("关闭其他标签页", "Close other tabs"));
         closeOtherTabsButton.setOnClickListener(v -> {
             if (host.tabs.size() <= 1) {
-                Toast.makeText(host, "Only one tab is open.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, host.uiText("只有一个标签页。", "Only one tab is open."),
+                        Toast.LENGTH_SHORT).show();
                 return;
             }
             dialog.dismiss();
             closeOtherTabs();
         });
-        content.addView(closeOtherTabsButton, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams otherParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        otherParams.topMargin = host.dp(8);
+        content.addView(closeOtherTabsButton, otherParams);
 
-        Button closeAllTabsButton = new Button(host);
-        closeAllTabsButton.setText("Close all tabs");
+        Button closeAllTabsButton = host.createDangerPanelButton(
+                host.uiText("关闭全部标签页", "Close all tabs"));
         closeAllTabsButton.setOnClickListener(v -> {
             if (host.tabs.size() <= 1 && host.isSingleBlankTabState()) {
-                Toast.makeText(host, "Only one tab is open.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, host.uiText("只有一个标签页。", "Only one tab is open."),
+                        Toast.LENGTH_SHORT).show();
                 return;
             }
             dialog.dismiss();
             confirmCloseAllTabs();
         });
-        content.addView(closeAllTabsButton, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams allParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        allParams.topMargin = host.dp(8);
+        content.addView(closeAllTabsButton, allParams);
 
-        dialog.setView(scrollView);
-        dialog.show();
+        LinearLayout panel = host.createPanelRoot(
+                host.uiText("标签页", "Tabs") + " (" + host.tabs.size() + ")",
+                scrollView, dialog::dismiss);
+        dialog.setView(panel);
+        host.showBrowserDialog(dialog);
     }
 
     String buildTabTitle(BrowserActivity.Tab tab, boolean active) {
         String title;
         if (tab != null && (tab.errorUrl != null || tab.currentPageHadError || tab.mainFrameHttpErrorUrl != null)) {
-            title = "Load failed";
+            title = host.uiText("加载失败", "Load failed");
         } else {
             String url = host.firstNonEmpty(tab == null ? null : tab.url, BrowserActivity.DEFAULT_URL);
             title = host.firstNonEmpty(tab == null ? null : tab.title);
-            if (BrowserActivity.DEFAULT_URL.equalsIgnoreCase(url)) title = "Blank page";
-            else if (title == null && tab != null && tab.loading) title = "Loading";
-            else if (title == null) title = "New tab";
+            if (BrowserActivity.DEFAULT_URL.equalsIgnoreCase(url)) title = host.uiText("空白页", "Blank page");
+            else if (title == null && tab != null && tab.loading) title = host.uiText("加载中", "Loading");
+            else if (title == null) title = host.uiText("新标签页", "New tab");
         }
         StringBuilder label = new StringBuilder();
-        if (active) label.append("Current: ");
+        if (active) label.append(host.uiText("当前：", "Current: "));
         label.append(sanitizeTabTitle(title));
-        if (tab != null && tab.isPopup) label.append(" (Popup)");
+        if (tab != null && tab.isPopup) label.append(host.uiText(" (弹出窗口)", " (Popup)"));
         return label.toString();
     }
 
@@ -192,12 +209,12 @@ final class TabController {
     }
 
     void confirmCloseAllTabs() {
-        new AlertDialog.Builder(host)
+        host.showThemed(new AlertDialog.Builder(host)
                 .setTitle("Close all tabs?")
                 .setMessage("Close all tabs only closes open browser tabs. It does not clear browsing history or bookmarks.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Close tabs", (dialog, which) -> closeAllTabs())
-                .show();
+                );
     }
 
     void closeAllTabs() {
@@ -288,8 +305,13 @@ final class TabController {
     }
 
     void updateTabsButton() {
+        int count = Math.max(1, host.tabs.size());
         if (host.tabsButton != null) {
-            host.tabsButton.setText("Manage tabs (" + Math.max(1, host.tabs.size()) + ")");
+            host.tabsButton.setText(host.uiText("管理标签页 (", "Manage tabs (") + count + ")");
+        }
+        if (host.tabsToolbarButton != null) {
+            host.tabsToolbarButton.setContentDescription(
+                    host.uiText("标签页", "Tabs") + " (" + count + ")");
         }
     }
 

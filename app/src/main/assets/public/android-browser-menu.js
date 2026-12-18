@@ -75,12 +75,30 @@ window.ready(function(){
             return false;
         }
     }
+
+    function installEmptyStateButton(){
+        var lists=document.querySelectorAll(".empty-state-action-list");
+        for(var i=0;i<lists.length;i++){
+            var list=lists[i];
+            if(list.querySelector('[data-type="android-browser-open"]'))continue;
+            var item=document.createElement("div");
+            item.className="empty-state-action tappable";
+            item.setAttribute("data-type","android-browser-open");
+            item.textContent="\u6253\u5f00\u6d4f\u89c8\u5668";
+            item.addEventListener("click",function(e){
+                e.preventDefault();
+                openBrowserHome().catch(function(err){console.error(err);});
+            });
+            list.appendChild(item);
+        }
+    }
     var ribbonRetry=setInterval(function(){
         if(registerRibbonItem())clearInterval(ribbonRetry);
     },250);
 
     function install(){
         registerRibbonItem();
+        installEmptyStateButton();
         var lists=document.querySelectorAll(".workspace-drawer-tab-options-list");
         for(var i=0;i<lists.length;i++){
             installIntoDrawer(lists[i]);

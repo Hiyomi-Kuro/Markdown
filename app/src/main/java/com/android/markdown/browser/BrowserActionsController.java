@@ -22,7 +22,7 @@ final class BrowserActionsController {
         scrollView.setFillViewport(true);
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(activity.dp(12), activity.dp(4), activity.dp(12), activity.dp(20));
+        content.setPadding(0, activity.dp(4), 0, activity.dp(12));
         scrollView.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT

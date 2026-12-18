@@ -1,11 +1,16 @@
 package md.obsidian;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.WebView;
 import android.widget.FrameLayout;
 
 import com.android.markdown.browser.BrowserActivity;
@@ -23,6 +28,11 @@ public class MainActivity extends j {
 
     private FrameLayout browserOverlay;
     private BrowserScreen browserScreen;
+    private boolean hostBarsCaptured;
+    private int hostStatusBarColor;
+    private int hostNavigationBarColor;
+    private int hostSystemUiVisibility;
+    private Integer hostBarsAppearance;
 
     @Override // com.getcapacitor.j, androidx.fragment.app.j, c.j, q3.g, android.app.Activity
     protected void onCreate(Bundle bundle) {
@@ -73,6 +83,7 @@ public class MainActivity extends j {
         if (browserOverlay == null) {
             return;
         }
+        captureHostSystemBars();
         applyOverlayInsets(getWindow().getDecorView().getRootWindowInsets());
         if (browserScreen == null) {
             browserScreen = new BrowserScreen(this);
@@ -86,6 +97,7 @@ public class MainActivity extends j {
         if (url != null && !url.trim().isEmpty()) {
             browserScreen.loadUrl(url.trim(), false);
         }
+        syncBrowserTheme();
     }
 
     public void closeBrowser() {
@@ -94,6 +106,115 @@ public class MainActivity extends j {
         }
         if (browserScreen != null) {
             browserScreen.hideEmbedded();
+        }
+        restoreHostSystemBars();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (isBrowserOpen()) {
+            if (browserScreen != null) {
+                browserScreen.onHostConfigurationChanged();
+            }
+            syncBrowserTheme();
+            if (browserOverlay != null) {
+                browserOverlay.requestApplyInsets();
+            }
+        }
+    }
+
+    /**
+     * Reads the live Obsidian design tokens from the trusted local workspace page.
+     *
+     * <p>The workspace can briefly report its pre-vault default colours while it
+     * is still starting, so a few delayed probes follow the first one and the
+     * last stable result wins.
+     */
+    private void syncBrowserTheme() {
+        probeBrowserTheme();
+        if (browserOverlay == null) {
+            return;
+        }
+        for (long delay : new long[]{700L, 1600L, 3200L, 6400L}) {
+            browserOverlay.postDelayed(() -> {
+                if (isBrowserOpen()) {
+                    probeBrowserTheme();
+                }
+            }, delay);
+        }
+    }
+
+    private void probeBrowserTheme() {
+        if (browserScreen == null || S == null) {
+            return;
+        }
+        WebView webView = S.I();
+        if (webView == null) {
+            return;
+        }
+        try {
+            webView.evaluateJavascript(BrowserScreen.hostThemeProbeScript(), value -> {
+                boolean valid = value != null && !value.isEmpty()
+                        && !"\"\"".equals(value) && !"null".equals(value);
+                if (valid && browserScreen != null) {
+                    browserScreen.applyHostTheme(value);
+                }
+            });
+        } catch (RuntimeException ignored) {
+            // Keep the cached theme when the workspace WebView is not ready.
+        }
+    }
+
+    private void captureHostSystemBars() {
+        if (hostBarsCaptured) {
+            return;
+        }
+        Window window = getWindow();
+        if (window == null) {
+            return;
+        }
+        hostStatusBarColor = window.getStatusBarColor();
+        hostNavigationBarColor = window.getNavigationBarColor();
+        View decorView = window.getDecorView();
+        if (decorView == null) {
+            return;
+        }
+        hostSystemUiVisibility = decorView.getSystemUiVisibility();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = decorView.getWindowInsetsController();
+            if (controller != null) {
+                hostBarsAppearance = controller.getSystemBarsAppearance();
+            }
+        }
+        hostBarsCaptured = true;
+    }
+
+    private void restoreHostSystemBars() {
+        if (!hostBarsCaptured) {
+            return;
+        }
+        hostBarsCaptured = false;
+        Window window = getWindow();
+        if (window == null) {
+            return;
+        }
+        window.setStatusBarColor(hostStatusBarColor);
+        window.setNavigationBarColor(hostNavigationBarColor);
+        View decorView = window.getDecorView();
+        if (decorView == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = decorView.getWindowInsetsController();
+            if (controller != null && hostBarsAppearance != null) {
+                controller.setSystemBarsAppearance(
+                        hostBarsAppearance,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        } else {
+            decorView.setSystemUiVisibility(hostSystemUiVisibility);
         }
     }
 

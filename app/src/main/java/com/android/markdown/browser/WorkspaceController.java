@@ -83,8 +83,7 @@ final class WorkspaceController {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 if (host.workspaceBridge != null) {
-                    host.workspaceBridge.sendTheme(
-                            host.shouldUseDarkTheme() ? BrowserActivity.THEME_DARK : BrowserActivity.THEME_LIGHT);
+                    host.workspaceBridge.sendTheme(host.resolvedTheme());
                 }
             }
         });
@@ -171,12 +170,11 @@ final class WorkspaceController {
             host.findButton.setContentDescription("Search vault file names");
         }
         if (host.progressBar != null) {
-            host.progressBar.setVisibility(View.GONE);
+            host.progressBar.setVisibility(View.INVISIBLE);
         }
         host.updateNavigationState();
         if (host.workspaceBridge != null) {
-            host.workspaceBridge.sendTheme(
-                    host.shouldUseDarkTheme() ? BrowserActivity.THEME_DARK : BrowserActivity.THEME_LIGHT);
+            host.workspaceBridge.sendTheme(host.resolvedTheme());
         }
     }
 
